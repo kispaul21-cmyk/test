@@ -1,0 +1,380 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== THEME CSS VARIABLES ===== */
+:root {
+  --theme-primary-color: #3b82f6;
+  --theme-primary-hover: #2563eb;
+  --theme-accent-color: #8b5cf6;
+  --theme-success-color: #22c55e;
+  --theme-warning-color: #f59e0b;
+  --theme-danger-color: #ef4444;
+  --theme-bg-primary: #f8fafc;
+  --theme-bg-secondary: #ffffff;
+  --theme-bg-sidebar: #0f172a;
+  --theme-text-primary: #1e293b;
+  --theme-text-secondary: #64748b;
+  --theme-text-muted: #94a3b8;
+  --theme-border-color: #e2e8f0;
+  --theme-border-radius: 8px;
+  --theme-font-size: 14px;
+  --theme-sidebar-width: 256px;
+}
+
+/* ===== APPLY THEME VARIABLES ===== */
+
+/* Body & Background */
+body {
+  background-color: var(--theme-bg-primary) !important;
+  color: var(--theme-text-primary);
+  font-size: var(--theme-font-size);
+}
+
+/* Sidebar */
+.w-64 {
+  width: var(--theme-sidebar-width) !important;
+}
+
+.bg-slate-900 {
+  background-color: var(--theme-bg-sidebar) !important;
+}
+
+/* Primary buttons */
+.bg-blue-600 {
+  background-color: var(--theme-primary-color) !important;
+}
+.bg-blue-600:hover, .hover\:bg-blue-700:hover {
+  background-color: var(--theme-primary-hover) !important;
+}
+
+/* Success */
+.bg-green-500, .bg-green-600 {
+  background-color: var(--theme-success-color) !important;
+}
+
+/* Warning */
+.bg-amber-500, .bg-amber-600, .bg-yellow-500 {
+  background-color: var(--theme-warning-color) !important;
+}
+
+/* Danger */
+.bg-red-500, .bg-red-600 {
+  background-color: var(--theme-danger-color) !important;
+}
+
+/* Accent / Violet */
+.bg-violet-500, .bg-violet-600, .bg-purple-500, .bg-purple-600 {
+  background-color: var(--theme-accent-color) !important;
+}
+
+/* Text colors */
+.text-slate-800 {
+  color: var(--theme-text-primary) !important;
+}
+.text-slate-600, .text-gray-600 {
+  color: var(--theme-text-secondary) !important;
+}
+.text-slate-500, .text-gray-500 {
+  color: var(--theme-text-muted) !important;
+}
+
+/* Borders */
+.border-gray-200, .border-slate-200 {
+  border-color: var(--theme-border-color) !important;
+}
+
+/* Border radius */
+.rounded-lg {
+  border-radius: var(--theme-border-radius) !important;
+}
+.rounded-xl {
+  border-radius: calc(var(--theme-border-radius) * 1.5) !important;
+}
+
+/* Cards */
+.bg-white {
+  background-color: var(--theme-bg-secondary) !important;
+}
+
+/* Inter font */
+* { font-family: 'Inter', system-ui, sans-serif; }
+
+/* Анимация выезда панели */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Плавное появление */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+/* Чтобы было красиво */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+body { background-color: #f3f4f6; }
+
+/* Item row hover effect */
+.item-row { transition: all 0.15s ease; }
+.item-row:hover { background: #f8fafc; }
+.item-row:active { transform: scale(0.99); }
+
+/* Tab styles */
+.tab-active {
+  background: linear-gradient(135deg, #1e293b, #334155);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.tab-inactive { background: transparent; color: #6b7280; }
+.tab-inactive:hover { background: #f3f4f6; }
+
+/* Stage active state */
+.stage-active {
+  background: #fffbeb;
+  border-left: 4px solid #f59e0b;
+}
+
+/* Participant hover */
+.participant:hover { transform: scale(1.1); }
+.participant { transition: transform 0.15s ease; cursor: pointer; }
+
+/* ===== REACT DAY PICKER v9 STYLES ===== */
+.rdp-root {
+  --rdp-accent-color: #3b82f6;
+  --rdp-accent-background-color: #eff6ff;
+  margin: 0;
+  padding: 2px;
+  width: 100%;
+}
+
+/* Месяцы */
+.rdp-months {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.rdp-month {
+  width: 100%;
+}
+
+/* Заголовок с навигацией */
+.rdp-month_caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+
+.rdp-caption_label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* Кнопки навигации */
+.rdp-button_previous,
+.rdp-button_next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #64748b;
+  transition: all 0.15s;
+}
+
+.rdp-button_previous:hover,
+.rdp-button_next:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.rdp-nav {
+  display: flex;
+  gap: 2px;
+}
+
+/* Сетка календаря */
+.rdp-month_grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 1px;
+}
+
+/* Заголовки дней недели */
+.rdp-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  margin-bottom: 2px;
+}
+
+.rdp-weekday {
+  width: 32px;
+  height: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-align: center;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Строки с днями */
+.rdp-weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rdp-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+}
+
+/* Ячейки дней */
+.rdp-day {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.rdp-day_button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #1e293b;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.rdp-day_button:hover:not(:disabled) {
+  background: #eff6ff;
+  color: #3b82f6;
+}
+
+/* Выбранный день */
+.rdp-selected .rdp-day_button {
+  background: #3b82f6 !important;
+  color: white !important;
+}
+
+.rdp-selected .rdp-day_button:hover {
+  background: #2563eb !important;
+}
+
+/* Сегодня */
+.rdp-today:not(.rdp-selected) .rdp-day_button {
+  background: #fef3c7;
+  color: #d97706;
+  font-weight: 700;
+}
+
+/* Дни вне месяца */
+.rdp-outside .rdp-day_button {
+  color: #cbd5e1;
+}
+
+/* Отключенные дни */
+.rdp-disabled .rdp-day_button {
+  color: #e2e8f0;
+  cursor: not-allowed;
+}
+
+/* Datepicker portal z-index fix */
+#datepicker-portal {
+  z-index: 9999 !important;
+}
+
+/* ===== NATIVE SELECT STYLES ===== */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px !important;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+select:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+select:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #f8fafc;
+}
+
+/* Компактный стиль select */
+select.select-compact {
+  padding: 4px 28px 4px 8px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background-color: white;
+}
+
+/* Select в тёмной теме (sidebar) */
+.bg-slate-800 select,
+.bg-slate-900 select {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: white;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+.bg-slate-800 select:hover,
+.bg-slate-900 select:hover {
+  border-color: #475569;
+}
+
+.bg-slate-800 select:focus,
+.bg-slate-900 select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+/* Select portal z-index fix */
+#select-portal {
+  z-index: 9999 !important;
+}

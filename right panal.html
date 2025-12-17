@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Задачник – люди + фильтры + календарь + сводка</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .app {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* SIDEBAR (главное меню слева) */
+        .sidebar {
+            width: 230px;
+            background: #111827;
+            color: #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #1f2937;
+        }
+
+        .sidebar-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #1f2937;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .sidebar-nav {
+            padding: 12px 10px;
+        }
+
+        .nav-item {
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9ca3af;
+        }
+
+        .nav-item span.icon {
+            font-size: 16px;
+        }
+
+        .nav-item.active {
+            background: #1f2937;
+            color: #f9fafb;
+        }
+
+        .nav-item:hover {
+            background: #020617;
+            color: #e5e7eb;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 14px 18px;
+            font-size: 12px;
+            color: #6b7280;
+            border-top: 1px solid #1f2937;
+        }
+
+        /* MAIN */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f3f4f6;
+        }
+
+        /* ROLE SWITCHER */
+        .role-switcher {
+            display: flex;
+            justify-content: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #d1d5db;
+            background: #f9fafb;
+        }
+
+        .role-btn {
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            padding: 6px 14px;
+            margin: 0 4px;
+            background: white;
+            font-size: 13px;
+            color: #6b7280;
+            cursor: pointer;
+        }
+
+        .role-btn.active {
+            background: linear-gradient(135deg, #2563eb, #6366f1);
+            color: #f9fafb;
+            border-color: transparent;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* ЛЮДИ (левый столбец) */
+        .people-column {
+            width: 200px;
+            border-right: 1px solid #e5e7eb;
+            background: #f9f9fb;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .people-header {
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            border-bottom: 1px solid #e5e7eb;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: #f3f4f6;
+        }
+
+        .people-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 6px 10px;
+        }
+
+        .person-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            font-size: 13px;
+            color: #374151;
+        }
+
+        .person-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .person-name {
+            flex: 1;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .person-count {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        .person-item:hover {
+            background: #e5e7eb;
+        }
+
+        .person-item.active {
+            background: #2563eb;
+            color: #eff6ff;
+        }
+
+        .person-item.active .person-avatar {
+            background: #1d4ed8;
+            color: #eff6ff;
+        }
+
+        .person-item.active .person-count {
+            color: #bfdbfe;
+        }
+
+        /* ЦЕНТР – задачи */
+        .center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f3f4f6;
+        }
+
+        .center-header {
+            padding: 10px 20px 8px;
+            border-bottom: 1px solid #e5e7eb;
+            background: #f9fafb;
+        }
+
+        .header-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 6px;
+        }
+
+        .header-search-row {
+            margin-bottom: 8px;
+        }
+
+        .search-input {
+            width: 100%;
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            padding: 7px 12px;
+            font-size: 13px;
+            background: white;
+            color: #111827;
+        }
+
+        .search-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .header-controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .center-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-btn {
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            color: #374151;
+        }
+
+        .toolbar-btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #f9fafb;
+            font-weight: 600;
+        }
+
+        .toolbar-btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .toolbar-btn:hover {
+            border-color: #9ca3af;
+        }
+
+        .toolbar-btn[disabled] {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        /* Фильтры-кнопки */
+        .filters-groups {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .segmented {
+            display: inline-flex;
+            padding: 2px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            align-items: center;
+        }
+
+        .segmented-label {
+            font-size: 11px;
+            color: #6b7280;
+            margin-right: 4px;
+            padding-left: 6px;
+        }
+
+        .seg-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11px;
+            cursor: pointer;
+            background: transparent;
+            color: #4b5563;
+        }
+
+        .seg-btn.active {
+            background: #ffffff;
+            color: #111827;
+            box-shadow: 0 0 0 1px #d1d5db;
+        }
+
+        .center-body {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .task-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 20px 20px;
+        }
+
+        .task-card {
+            background: #ffffff;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 8px;
+            overflow: hidden;
+            transition: 0.15s ease;
+        }
+
+        .task-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .task-card.expanded {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.6);
+        }
+
+        .task-header {
+            padding: 10px 12px;
+            cursor: pointer;
+        }
+
+        .task-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+        }
+
+        .task-id {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .badges {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            border: 1px solid #e5e7eb;
+            color: #6b7280;
+            background: #f9fafb;
+        }
+
+        .badge.deal {
+            border-color: #facc15;
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .badge.general {
+            border-color: #d4d4d8;
+            background: #f4f4f5;
+            color: #4b5563;
+        }
+
+        .badge.need {
+            border-color: #fb923c;
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .badge.overdue {
+            border-color: #f97373;
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .task-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 2px;
+        }
+
+        .task-meta {
+            font-size: 11px;
+            color: #6b7280;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: #d1d5db;
+            display: inline-block;
+        }
+
+        .empty-list {
+            font-size: 13px;
+            color: #9ca3af;
+            padding: 20px 4px;
+        }
+
+        .chevron {
+            font-size: 14px;
+            color: #9ca3af;
+            transition: transform 0.15s ease;
+        }
+
+        .task-card.expanded .chevron {
+            transform: rotate(90deg);
+        }
+
+        .task-body {
+            border-top: 1px solid #e5e7eb;
+            padding: 8px 12px 10px;
+            display: none;
+            background: #f9fafb;
+        }
+
+        .task-card.expanded .task-body {
+            display: block;
+        }
+
+        .body-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .info-item {
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            padding: 6px 8px;
+        }
+
+        .info-label {
+            font-size: 10px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-size: 12px;
+            color: #111827;
+        }
+
+        .participants {
+            margin-top: 4px;
+            max-height: 110px;
+            overflow-y: auto;
+        }
+
+        .participant {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            padding: 3px 0;
+            border-bottom: 1px dashed #e5e7eb;
+        }
+
+        .participant span.name {
+            font-weight: 500;
+        }
+
+        .participant span.role {
+            color: #6b7280;
+            margin-left: 4px;
+        }
+
+        .participant span.state {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .actions-column {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .btn {
+            border-radius: 999px;
+            border: none;
+            padding: 7px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: #f9fafb;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-ghost {
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+
+        .btn-ghost:hover {
+            border-color: #9ca3af;
+        }
+
+        .btn-danger {
+            background: #b91c1c;
+            color: #fee2e2;
+        }
+
+        .btn-danger:hover {
+            background: #991b1b;
+        }
+
+        .btn[disabled] {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .textarea {
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 6px 8px;
+            font-size: 12px;
+            resize: vertical;
+            min-height: 56px;
+        }
+
+        .textarea::placeholder {
+            color: #9ca3af;
+        }
+
+        .hint {
+            margin-top: 6px;
+            font-size: 11px;
+            color: #6b7280;
+            background: #eff6ff;
+            border-radius: 8px;
+            padding: 6px 8px;
+            border-left: 2px solid #2563eb;
+        }
+
+        .link-open {
+            font-size: 12px;
+            color: #2563eb;
+            text-decoration: underline;
+            cursor: pointer;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .link-open:hover {
+            color: #1d4ed8;
+        }
+
+        /* ПРАВАЯ КОЛОНКА – календарь + сводка */
+        .right-column {
+            width: 260px;
+            border-left: 1px solid #e5e7eb;
+            background: #f9fafb;
+            display: flex;
+            flex-direction: column;
+            padding: 10px 12px 12px;
+            gap: 10px;
+        }
+
+        .right-section {
+            background: #ffffff;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            padding: 10px 10px 12px;
+        }
+
+        .right-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .right-subtitle {
+            font-size: 11px;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+
+        .mini-calendar {
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            padding: 6px 8px;
+            margin-bottom: 8px;
+            background: #f9fafb;
+        }
+
+        .mini-cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 11px;
+            color: #374151;
+        }
+
+        .mini-cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .mini-cal-day {
+            padding: 4px 0;
+            border-radius: 6px;
+            position: relative;
+            color: #4b5563;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .mini-cal-day.has-tasks {
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+
+        .mini-cal-day.today {
+            border: 1px solid #2563eb;
+        }
+
+        .mini-cal-day.selected {
+            box-shadow: 0 0 0 1px #2563eb inset;
+            background: #bfdbfe;
+        }
+
+        /* Сводка по задачам */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .stat-card {
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            padding: 6px 7px;
+            background: #f9fafb;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #6b7280;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .stat-main {
+            border-radius: 8px;
+            border: 1px solid #dbeafe;
+            background: #eff6ff;
+            padding: 6px 7px;
+            margin-top: 4px;
+            margin-bottom: 4px;
+        }
+
+        .stat-main .stat-label {
+            color: #1d4ed8;
+            font-weight: 500;
+        }
+
+        .right-footer-note {
+            margin-top: 4px;
+            font-size: 10px;
+            color: #9ca3af;
+        }
+
+        @media (max-width: 1200px) {
+            .body-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .right-column {
+                display: none;
+                /* на узких экранах можно спрятать правую панель */
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-header">CRM · Задачник</div>
+            <div class="sidebar-nav">
+                <div class="nav-item active">
+                    <span class="icon">📋</span>
+                    <span>Задачи</span>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                Лево — люди · Центр — задачи · Право — календарь и сводка
+            </div>
+        </aside>
+
+        <main class="main">
+            <!-- Переключатель ролей -->
+            <div class="role-switcher">
+                <button class="role-btn active" data-role="worker">Исполнитель</button>
+                <button class="role-btn" data-role="manager">Менеджер</button>
+            </div>
+
+            <div class="content">
+                <!-- ЛЮДИ -->
+                <aside class="people-column">
+                    <div class="people-header">Люди</div>
+                    <div class="people-list" id="peopleList"></div>
+                </aside>
+
+                <!-- ЦЕНТР – задачи -->
+                <section class="center">
+                    <div class="center-header">
+                        <div class="header-title">Задачи</div>
+
+                        <div class="header-search-row">
+                            <input id="searchInput" class="search-input" placeholder="Поиск задач, сделок, компаний…" />
+                        </div>
+
+                        <div class="header-controls-row">
+                            <div class="center-actions">
+                                <button class="toolbar-btn toolbar-btn-primary">
+                                    ➕ Создать задачу
+                                </button>
+                                <button class="toolbar-btn" id="editTaskBtn" disabled>
+                                    ✏ Редактировать задачу
+                                </button>
+                            </div>
+
+                            <div class="filters-groups">
+                                <div class="segmented" id="typeGroup">
+                                    <span class="segmented-label">Тип:</span>
+                                    <button class="seg-btn active" data-type="all">Все</button>
+                                    <button class="seg-btn" data-type="general">Общие</button>
+                                    <button class="seg-btn" data-type="deal">Сделки</button>
+                                </div>
+
+                                <div class="segmented" id="dirGroup">
+                                    <span class="segmented-label">Направление:</span>
+                                    <button class="seg-btn active" data-dir="all">Все</button>
+                                    <button class="seg-btn" data-dir="in">Входящие</button>
+                                    <button class="seg-btn" data-dir="out">Исходящие</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="center-body">
+                        <div class="task-list" id="taskList"></div>
+                    </div>
+                </section>
+
+                <!-- ПРАВАЯ КОЛОНКА -->
+                <aside class="right-column">
+                    <div class="right-section">
+                        <div class="right-title">Календарь</div>
+                        <div class="right-subtitle">Клик по дню — задачи на этот день</div>
+
+                        <div class="mini-calendar">
+                            <div class="mini-cal-header">
+                                <span>Декабрь 2024</span>
+                                <span style="font-size:11px;color:#9ca3af;">‹ ›</span>
+                            </div>
+                            <div class="mini-cal-grid" id="miniCalDays"></div>
+                        </div>
+
+                        <div class="right-subtitle">Сводка по текущему фильтру</div>
+                        <div class="stat-main">
+                            <div class="stat-label" id="statsTitle">Все люди · задачи по фильтру</div>
+                            <div class="stat-value" id="statTotal">0</div>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-label">Нужны действия</div>
+                                <div class="stat-value" id="statNeed">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Просрочено</div>
+                                <div class="stat-value" id="statOverdue">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Активные</div>
+                                <div class="stat-value" id="statActive">0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Завершено</div>
+                                <div class="stat-value" id="statDone">0</div>
+                            </div>
+                        </div>
+                        <div class="right-footer-note">
+                            Считаются только задачи, которые сейчас видны в списке (человек / тип / направление / день /
+                            поиск).
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Демоданные задач (добавил dueDate + deadlineLabel)
+        const tasks = [
+            {
+                id: "DEAL-123",
+                title: "Закупить HDD для сервера R730xd",
+                dealTitle: "R730xd / Альфа-Банк",
+                type: "deal",
+                owner: "mine",
+                focus: "need",
+                dueDate: "2024-12-10",
+                deadlineLabel: "До 10 декабря",
+                assignee: "Алексей",
+                stage: "purchase",
+                stageLabel: "Закупка",
+                comment: "Проверь поставщика, написал Павел.",
+                overdue: false,
+                direction: "in",
+                taskStatus: "in_progress",
+                participants: [
+                    { name: "Павел", role: "Менеджер", state: "done", label: "КП готово" },
+                    { name: "Алексей", role: "Закупка", state: "active", label: "В работе" },
+                    { name: "Влад", role: "Логист", state: "wait", label: "Ждёт закупки" }
+                ]
+            },
+            {
+                id: "DEAL-118",
+                title: "Организовать доставку в Сбербанк",
+                dealTitle: "Серверы / Сбербанк",
+                type: "deal",
+                owner: "mine",
+                focus: "active",
+                dueDate: "2024-12-05",
+                deadlineLabel: "Понедельник 9:00",
+                assignee: "Влад",
+                stage: "delivery",
+                stageLabel: "Доставка",
+                comment: "",
+                overdue: true,
+                direction: "out",
+                taskStatus: "in_progress",
+                participants: [
+                    { name: "Саша", role: "Менеджер", state: "done", label: "Согласовано" },
+                    { name: "Дмитрий", role: "Сборка", state: "done", label: "Собрал" },
+                    { name: "Влад", role: "Логист", state: "active", label: "В пути" }
+                ]
+            },
+            {
+                id: "TASK-045",
+                title: "Обновить остатки на складе",
+                dealTitle: "Внутренняя задача",
+                type: "general",
+                owner: "mine",
+                focus: "active",
+                dueDate: "2024-12-08",
+                deadlineLabel: "До конца недели",
+                assignee: "Вы",
+                stage: "",
+                stageLabel: "",
+                comment: "",
+                overdue: false,
+                direction: "in",
+                taskStatus: "in_progress",
+                participants: [
+                    { name: "Вы", role: "Склад", state: "active", label: "В работе" },
+                    { name: "Игорь", role: "Инженер", state: "wait", label: "Ждёт данных" }
+                ]
+            },
+            {
+                id: "DEAL-099",
+                title: "Подготовить КП для Газпрома",
+                dealTitle: "КП / Газпром",
+                type: "deal",
+                owner: "forwarded",
+                focus: "done",
+                dueDate: "2024-12-03",
+                deadlineLabel: "Вчера",
+                assignee: "Павел",
+                stage: "purchase",
+                stageLabel: "КП / Закупка",
+                comment: "Вы завершили свой этап 19.11",
+                overdue: false,
+                direction: "out",
+                taskStatus: "done",
+                participants: [
+                    { name: "Вы", role: "Закупка", state: "done", label: "Посчитал цены" },
+                    { name: "Павел", role: "Менеджер", state: "active", label: "Отправил КП" }
+                ]
+            }
+        ];
+
+        // Люди
+        const people = [
+            { name: "Все люди", isAll: true },
+            { name: "Вы" },
+            { name: "Павел" },
+            { name: "Алексей" },
+            { name: "Влад" },
+            { name: "Саша" },
+            { name: "Дмитрий" },
+            { name: "Игорь" }
+        ];
+
+        let currentRole = "worker";
+        let selectedPerson = null;   // null = все люди
+        let selectedTaskIndex = null;
+        let typeFilter = "all";    // all | deal | general
+        let dirFilter = "all";    // all | in | out
+        let dateFilter = null;     // YYYY-MM-DD или null
+
+        const taskListEl = document.getElementById("taskList");
+        const peopleListEl = document.getElementById("peopleList");
+        const searchInput = document.getElementById("searchInput");
+        const editTaskBtn = document.getElementById("editTaskBtn");
+
+        const statTotalEl = document.getElementById("statTotal");
+        const statNeedEl = document.getElementById("statNeed");
+        const statOverdueEl = document.getElementById("statOverdue");
+        const statActiveEl = document.getElementById("statActive");
+        const statDoneEl = document.getElementById("statDone");
+        const statsTitleEl = document.getElementById("statsTitle");
+
+        const miniCalDaysEl = document.getElementById("miniCalDays");
+
+        function initials(name) {
+            const parts = name.split(" ");
+            if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+            return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+        }
+
+        // Рендер людей
+        function renderPeople() {
+            peopleListEl.innerHTML = "";
+            people.forEach((p) => {
+                const count = p.isAll
+                    ? tasks.length
+                    : tasks.filter(t =>
+                        t.assignee === p.name ||
+                        t.participants.some(pt => pt.name === p.name)
+                    ).length;
+
+                const item = document.createElement("div");
+                item.className = "person-item";
+
+                if ((p.isAll && selectedPerson === null) ||
+                    (!p.isAll && selectedPerson === p.name)) {
+                    item.classList.add("active");
+                }
+
+                item.innerHTML = `
+        <div class="person-avatar">${p.isAll ? "∞" : initials(p.name)}</div>
+        <div class="person-name">${p.name}</div>
+        <div class="person-count">${count}</div>
+      `;
+
+                item.addEventListener("click", () => {
+                    selectedPerson = p.isAll ? null : p.name;
+                    renderPeople();
+                    renderTasks();
+                });
+
+                peopleListEl.appendChild(item);
+            });
+        }
+
+        // Формат заголовка по дате
+        function formatDateLabel(dateStr) {
+            if (!dateStr) return "";
+            const [y, m, d] = dateStr.split("-");
+            const day = parseInt(d, 10);
+            const monthNames = {
+                "12": "декабря"
+            };
+            const monthLabel = monthNames[m] || "";
+            return `${day} ${monthLabel}`.trim();
+        }
+
+        // Обновление сводки справа
+        function updateRightStats(filtered) {
+            const total = filtered.length;
+            const need = filtered.filter(t => t.focus === "need").length;
+            const active = filtered.filter(t => t.focus === "active").length;
+            const done = filtered.filter(t => t.focus === "done").length;
+            const overdue = filtered.filter(t => t.overdue).length;
+
+            statTotalEl.textContent = total;
+            statNeedEl.textContent = need;
+            statActiveEl.textContent = active;
+            statDoneEl.textContent = done;
+            statOverdueEl.textContent = overdue;
+
+            let title = selectedPerson ? selectedPerson : "Все люди";
+            if (dateFilter) {
+                title += " · " + formatDateLabel(dateFilter);
+            }
+            title += " · задачи по фильтру";
+
+            statsTitleEl.textContent = title;
+        }
+
+        // Рендер задач
+        function renderTasks() {
+            taskListEl.innerHTML = "";
+            selectedTaskIndex = null;
+            editTaskBtn.disabled = true;
+
+            const q = searchInput.value.trim().toLowerCase();
+
+            const filtered = tasks.filter((t) => {
+                if (q && !(
+                    t.title.toLowerCase().includes(q) ||
+                    t.id.toLowerCase().includes(q) ||
+                    t.dealTitle.toLowerCase().includes(q)
+                )) return false;
+
+                if (typeFilter !== "all" && t.type !== typeFilter) return false;
+                if (dirFilter !== "all" && t.direction !== dirFilter) return false;
+
+                if (dateFilter && t.dueDate !== dateFilter) return false;
+
+                if (selectedPerson) {
+                    const inAssignee = t.assignee === selectedPerson;
+                    const inPart = t.participants.some(p => p.name === selectedPerson);
+                    if (!inAssignee && !inPart) return false;
+                }
+
+                return true;
+            });
+
+            // обновляем правую сводку
+            updateRightStats(filtered);
+
+            if (!filtered.length) {
+                taskListEl.innerHTML = '<div class="empty-list">Нет задач по выбранным фильтрам.</div>';
+                return;
+            }
+
+            filtered.forEach((task) => {
+                const idx = tasks.indexOf(task);
+                const card = document.createElement("div");
+                card.className = "task-card";
+                card.dataset.index = idx;
+
+                const badgesHTML = `
+        <span class="badge ${task.type === "deal" ? "deal" : "general"}">
+          ${task.type === "deal" ? "Сделка" : "Общая"}
+        </span>
+        ${task.focus === "need" ? '<span class="badge need">Нужны действия</span>' : ""}
+        ${task.overdue ? '<span class="badge overdue">Просрочено</span>' : ""}
+      `;
+
+                card.innerHTML = `
+        <div class="task-header">
+          <div class="task-top">
+            <div class="task-id">${task.id}</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="badges">${badgesHTML}</div>
+              <span class="chevron">▶</span>
+            </div>
+          </div>
+          <div class="task-title">${task.title}</div>
+          <div class="task-meta">
+            <span>👤 ${task.assignee}</span>
+            <span class="dot"></span>
+            <span>📅 ${task.deadlineLabel}</span>
+            ${task.stageLabel ? '<span class="dot"></span><span>' + task.stageLabel + '</span>' : ""}
+            <span class="dot"></span>
+            <span>${task.dealTitle}</span>
+          </div>
+        </div>
+        <div class="task-body"></div>
+      `;
+
+                const header = card.querySelector(".task-header");
+                const body = card.querySelector(".task-body");
+
+                header.addEventListener("click", () => toggleTask(card, task, body));
+                taskListEl.appendChild(card);
+            });
+        }
+
+        function toggleTask(card, task, bodyEl) {
+            const already = card.classList.contains("expanded");
+            document.querySelectorAll(".task-card").forEach(c => c.classList.remove("expanded"));
+            document.querySelectorAll(".task-body").forEach(b => b.innerHTML = "");
+
+            if (already) {
+                selectedTaskIndex = null;
+                editTaskBtn.disabled = true;
+                return;
+            }
+
+            card.classList.add("expanded");
+            selectedTaskIndex = parseInt(card.dataset.index, 10);
+            editTaskBtn.disabled = false;
+            renderTaskBody(task, bodyEl);
+        }
+
+        function renderTaskBody(task, bodyEl) {
+            const globalStatusLabel = {
+                open: "Открыта",
+                in_progress: "В работе",
+                waiting: "Ожидает",
+                done: "Завершена"
+            }[task.taskStatus] || "В работе";
+
+            const myStatusLabel = {
+                active: "В работе",
+                need: "Нужны действия",
+                done: "Выполнена"
+            }[task.focus] || "В работе";
+
+            const isWorker = currentRole === "worker";
+
+            const participantsHTML = task.participants.map(p => {
+                let style = p.state === "done"
+                    ? "background:#dcfce7;color:#166534;"
+                    : p.state === "active"
+                        ? "background:#dbeafe;color:#1d4ed8;"
+                        : "background:#e5e7eb;color:#374151;";
+                return `
+        <div class="participant">
+          <div>
+            <span class="name">${p.name}</span>
+            <span class="role">· ${p.role}</span>
+          </div>
+          <span class="state" style="${style}">${p.label}</span>
+        </div>
+      `;
+            }).join("");
+
+            bodyEl.innerHTML = `
+      <div class="body-grid">
+        <div>
+          <div class="section-title">Статусы и информация</div>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Глобальный статус</div>
+              <div class="info-value">🔄 ${globalStatusLabel}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Мой статус</div>
+              <div class="info-value">⭐ ${myStatusLabel}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Дедлайн</div>
+              <div class="info-value">${task.deadlineLabel}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Тип</div>
+              <div class="info-value">${task.type === "deal" ? "💼 Сделка" : "📋 Общая"}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Этап сделки</div>
+              <div class="info-value">${task.stageLabel || "—"}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Направление</div>
+              <div class="info-value">${task.direction === "in" ? "Входящая" : "Исходящая"}</div>
+            </div>
+          </div>
+
+          <div class="section-title">Этапы / участники</div>
+          <div class="participants">
+            ${participantsHTML}
+          </div>
+
+          <div class="section-title">Комментарий</div>
+          <textarea class="textarea" placeholder="Что сделано, что нужно от следующего участника…">${task.comment || ""}</textarea>
+
+          <div class="hint">
+            ${task.type === "deal"
+                    ? "Задача связана со сделкой. Выполнить + передать дальше двигает этапы сделки. Полный чат и документы — в CRM TASK."
+                    : "Общая внутренняя задача, не привязанная к конкретной сделке."
+                }
+          </div>
+
+          <span class="link-open">Открыть задачу в CRM TASK (чат + инструменты)</span>
+        </div>
+
+        <div class="actions-column">
+          <div class="section-title">Мои действия</div>
+          <button class="btn btn-primary">🔄 Взять / В работе</button>
+          <button class="btn btn-ghost">✅ Выполнил</button>
+          <button class="btn btn-ghost">➡ Передать дальше</button>
+
+          ${!isWorker
+                    ? `
+                <div class="section-title">Управление (менеджер)</div>
+                <button class="btn btn-ghost">👤 Назначить исполнителя</button>
+                <button class="btn btn-ghost">📅 Изменить дедлайн</button>
+                <button class="btn btn-ghost">⭐ Приоритет</button>
+                <button class="btn btn-danger">✔ Закрыть задачу</button>
+              `
+                    : ""
+                }
+        </div>
+      </div>
+    `;
+        }
+
+        // Переключатель ролей
+        document.querySelectorAll(".role-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".role-btn").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentRole = btn.dataset.role;
+
+                const expanded = document.querySelector(".task-card.expanded");
+                if (expanded) {
+                    const idx = expanded.dataset.index;
+                    const bodyEl = expanded.querySelector(".task-body");
+                    renderTaskBody(tasks[idx], bodyEl);
+                }
+            });
+        });
+
+        // Фильтры тип/направление (кнопки)
+        document.querySelectorAll("#typeGroup .seg-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("#typeGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                typeFilter = btn.dataset.type;
+                renderTasks();
+            });
+        });
+
+        document.querySelectorAll("#dirGroup .seg-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("#dirGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                dirFilter = btn.dataset.dir;
+                renderTasks();
+            });
+        });
+
+        searchInput.addEventListener("input", renderTasks);
+
+        // Календарь: построение дней и клики
+        function buildCalendar() {
+            miniCalDaysEl.innerHTML = "";
+            const daysInMonth = 31;
+            const year = 2024;
+            const month = "12";
+            const todayDay = 5; // просто для примера
+
+            // дни, на которые есть задачи
+            const daysWithTasks = new Set();
+            tasks.forEach(t => {
+                if (t.dueDate) {
+                    const [, m, d] = t.dueDate.split("-");
+                    if (m === month) {
+                        daysWithTasks.add(parseInt(d, 10));
+                    }
+                }
+            });
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const el = document.createElement("div");
+                el.className = "mini-cal-day";
+                if (daysWithTasks.has(d)) {
+                    el.classList.add("has-tasks");
+                }
+                if (d === todayDay) {
+                    el.classList.add("today");
+                }
+                const dateStr = `${year}-${month}-${String(d).padStart(2, "0")}`;
+                el.dataset.date = dateStr;
+                el.textContent = d;
+
+                el.addEventListener("click", () => {
+                    if (dateFilter === dateStr) {
+                        dateFilter = null;
+                    } else {
+                        dateFilter = dateStr;
+                    }
+                    updateCalendarSelection();
+                    renderTasks();
+                });
+
+                miniCalDaysEl.appendChild(el);
+            }
+
+            updateCalendarSelection();
+        }
+
+        function updateCalendarSelection() {
+            document.querySelectorAll(".mini-cal-day").forEach(el => {
+                if (el.dataset.date === dateFilter) {
+                    el.classList.add("selected");
+                } else {
+                    el.classList.remove("selected");
+                }
+            });
+        }
+
+        // Старт
+        renderPeople();
+        buildCalendar();
+        renderTasks();
+    </script>
+</body>
+
+</html>

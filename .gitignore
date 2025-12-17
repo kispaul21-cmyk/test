@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build
+dist/
+
+# IDE
+.vscode/
+.history/
+.claude/
+
+# Misc
+*.zip
+*.log
+nul

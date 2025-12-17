@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Задачник – люди + фильтры + поиск/кнопки</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .app {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* SIDEBAR (главное меню слева) */
+        .sidebar {
+            width: 230px;
+            background: #111827;
+            color: #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #1f2937;
+        }
+
+        .sidebar-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #1f2937;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .sidebar-nav {
+            padding: 12px 10px;
+        }
+
+        .nav-item {
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9ca3af;
+        }
+
+        .nav-item span.icon {
+            font-size: 16px;
+        }
+
+        .nav-item.active {
+            background: #1f2937;
+            color: #f9fafb;
+        }
+
+        .nav-item:hover {
+            background: #020617;
+            color: #e5e7eb;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 14px 18px;
+            font-size: 12px;
+            color: #6b7280;
+            border-top: 1px solid #1f2937;
+        }
+
+        /* MAIN */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f3f4f6;
+        }
+
+        /* ROLE SWITCHER */
+        .role-switcher {
+            display: flex;
+            justify-content: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #d1d5db;
+            background: #f9fafb;
+        }
+
+        .role-btn {
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            padding: 6px 14px;
+            margin: 0 4px;
+            background: white;
+            font-size: 13px;
+            color: #6b7280;
+            cursor: pointer;
+        }
+
+        .role-btn.active {
+            background: linear-gradient(135deg, #2563eb, #6366f1);
+            color: #f9fafb;
+            border-color: transparent;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* LEFT SIDE: 2 РАЗНЫХ СТОЛБИКА */
+        .people-column {
+            width: 190px;
+            border-right: 1px solid #e5e7eb;
+            background: #f9fafb;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-column {
+            width: 260px;
+            border-right: 1px solid #e5e7eb;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .people-header,
+        .filter-header,
+        .center-header {
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            border-bottom: 1px solid #e5e7eb;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .people-header-title,
+        .filter-header-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .filter-header-sub {
+            font-size: 11px;
+            color: #9ca3af;
+            text-transform: none;
+            letter-spacing: normal;
+            font-weight: 400;
+        }
+
+        /* PEOPLE LIST */
+        .people-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 6px 6px 10px;
+        }
+
+        .person-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            font-size: 13px;
+            color: #374151;
+        }
+
+        .person-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .person-name {
+            flex: 1;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        .person-count {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        .person-item:hover {
+            background: #e5e7eb;
+        }
+
+        .person-item.active {
+            background: #2563eb;
+            color: #eff6ff;
+        }
+
+        .person-item.active .person-avatar {
+            background: #1d4ed8;
+            color: #eff6ff;
+        }
+
+        .person-item.active .person-count {
+            color: #bfdbfe;
+        }
+
+        /* FILTERS BODY */
+        .filter-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 12px 12px;
+            font-size: 12px;
+        }
+
+        .person-chip {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #2563eb;
+            color: #f9fafb;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .person-chip span.avatar {
+            width: 18px;
+            height: 18px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+
+        .filter-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #9ca3af;
+            margin-top: 8px;
+            margin-bottom: 4px;
+        }
+
+        .filter-select-vert {
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 6px 10px;
+            font-size: 12px;
+            background: white;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .person-filter-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .person-filter-pill {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            border: 1px solid #bfdbfe;
+            background: #e0f2fe;
+            color: #1d4ed8;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .person-filter-pill.active {
+            background: #1d4ed8;
+            color: #eff6ff;
+            border-color: #1d4ed8;
+        }
+
+        .filter-reset {
+            margin-top: 8px;
+            font-size: 11px;
+            color: #2563eb;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* CENTER (поиск + кнопки + задачи) */
+        .center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f3f4f6;
+        }
+
+        .center-header {
+            padding: 8px 20px;
+        }
+
+        .center-header-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .center-header-row {
+            margin-top: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .search-input {
+            width: 100%;
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            padding: 7px 12px;
+            font-size: 13px;
+            background: white;
+            color: #111827;
+        }
+
+        .search-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .center-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-btn {
+            border-radius: 999px;
+            border: 1px solid #d1d5db;
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            color: #374151;
+        }
+
+        .toolbar-btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #f9fafb;
+            font-weight: 600;
+        }
+
+        .toolbar-btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .toolbar-btn:hover {
+            border-color: #9ca3af;
+        }
+
+        .toolbar-btn[disabled] {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .center-body {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* TASK LIST */
+        .task-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 20px 20px;
+        }
+
+        .task-card {
+            background: #ffffff;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 8px;
+            overflow: hidden;
+            transition: 0.15s ease;
+        }
+
+        .task-card:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .task-card.expanded {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.6);
+        }
+
+        .task-header {
+            padding: 10px 12px;
+            cursor: pointer;
+        }
+
+        .task-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+        }
+
+        .task-id {
+            font-size: 11px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .badges {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            border: 1px solid #e5e7eb;
+            color: #6b7280;
+            background: #f9fafb;
+        }
+
+        .badge.deal {
+            border-color: #facc15;
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .badge.general {
+            border-color: #d4d4d8;
+            background: #f4f4f5;
+            color: #4b5563;
+        }
+
+        .badge.need {
+            border-color: #fb923c;
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        .badge.overdue {
+            border-color: #f97373;
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .task-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 2px;
+        }
+
+        .task-meta {
+            font-size: 11px;
+            color: #6b7280;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: #d1d5db;
+            display: inline-block;
+        }
+
+        .empty-list {
+            font-size: 13px;
+            color: #9ca3af;
+            padding: 20px 4px;
+        }
+
+        .chevron {
+            font-size: 14px;
+            color: #9ca3af;
+            transition: transform 0.15s ease;
+        }
+
+        .task-card.expanded .chevron {
+            transform: rotate(90deg);
+        }
+
+        /* BODY (раскрытая часть) */
+        .task-body {
+            border-top: 1px solid #e5e7eb;
+            padding: 8px 12px 10px;
+            display: none;
+            background: #f9fafb;
+        }
+
+        .task-card.expanded .task-body {
+            display: block;
+        }
+
+        .body-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .info-item {
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            padding: 6px 8px;
+        }
+
+        .info-label {
+            font-size: 10px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-size: 12px;
+            color: #111827;
+        }
+
+        .participants {
+            margin-top: 4px;
+            max-height: 110px;
+            overflow-y: auto;
+        }
+
+        .participant {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            padding: 3px 0;
+            border-bottom: 1px dashed #e5e7eb;
+        }
+
+        .participant span.name {
+            font-weight: 500;
+        }
+
+        .participant span.role {
+            color: #6b7280;
+            margin-left: 4px;
+        }
+
+        .participant span.state {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .actions-column {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .btn {
+            border-radius: 999px;
+            border: none;
+            padding: 7px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: #f9fafb;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-ghost {
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+
+        .btn-ghost:hover {
+            border-color: #9ca3af;
+        }
+
+        .btn-danger {
+            background: #b91c1c;
+            color: #fee2e2;
+        }
+
+        .btn-danger:hover {
+            background: #991b1b;
+        }
+
+        .btn[disabled] {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .textarea {
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            padding: 6px 8px;
+            font-size: 12px;
+            resize: vertical;
+            min-height: 56px;
+        }
+
+        .textarea::placeholder {
+            color: #9ca3af;
+        }
+
+        .hint {
+            margin-top: 6px;
+            font-size: 11px;
+            color: #6b7280;
+            background: #eff6ff;
+            border-radius: 8px;
+            padding: 6px 8px;
+            border-left: 2px solid #2563eb;
+        }
+
+        .link-open {
+            font-size: 12px;
+            color: #2563eb;
+            text-decoration: underline;
+            cursor: pointer;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .link-open:hover {
+            color: #1d4ed8;
+        }
+
+        @media (max-width: 1200px) {
+            .body-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-header">CRM · Задачник</div>
+            <div class="sidebar-nav">
+                <div class="nav-item active">
+                    <span class="icon">📋</span>
+                    <span>Задачи</span>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                Левый блок: люди + фильтры · справа задачи
+            </div>
+        </aside>
+
+        <main class="main">
+            <!-- Переключатель ролей -->
+            <div class="role-switcher">
+                <button class="role-btn active" data-role="worker">Исполнитель</button>
+                <button class="role-btn" data-role="manager">Менеджер</button>
+            </div>
+
+            <div class="content">
+                <!-- ЛЮДИ -->
+                <aside class="people-column">
+                    <div class="people-header">
+                        <span class="people-header-title">Люди</span>
+                    </div>
+                    <div class="people-list" id="peopleList"></div>
+                </aside>
+
+                <!-- ФИЛЬТРЫ -->
+                <aside class="filter-column">
+                    <div class="filter-header">
+                        <div>
+                            <div class="filter-header-title">Фильтры задач</div>
+                            <div class="filter-header-sub" id="filterSub">Все люди</div>
+                        </div>
+                    </div>
+                    <div class="filter-body">
+                        <div class="person-chip" id="personChip" style="display:none;">
+                            <span class="avatar" id="personChipAvatar">П</span>
+                            <span id="personChipName">Павел</span>
+                        </div>
+
+                        <div class="filter-label">Режим по человеку</div>
+                        <div class="person-filter-group">
+                            <button class="person-filter-pill active" data-mode="assignee">
+                                Где он исполнитель
+                            </button>
+                            <button class="person-filter-pill" data-mode="participant">
+                                Где он участник
+                            </button>
+                            <button class="person-filter-pill" data-mode="need">
+                                Где нужны его действия
+                            </button>
+                        </div>
+
+                        <div class="filter-label">Контекст</div>
+                        <select id="contextFilter" class="filter-select-vert">
+                            <option value="all">Сделки + Общие</option>
+                            <option value="deal">Только сделки</option>
+                            <option value="general">Только общие</option>
+                        </select>
+
+                        <div class="filter-label">Чьи задачи</div>
+                        <select id="ownerFilter" class="filter-select-vert">
+                            <option value="mine">Мои</option>
+                            <option value="forwarded">Переданные</option>
+                            <option value="all">Все</option>
+                        </select>
+
+                        <div class="filter-label">Статус</div>
+                        <select id="statusFilter" class="filter-select-vert">
+                            <option value="active">Активные</option>
+                            <option value="need">Нужны действия</option>
+                            <option value="done">Завершённые</option>
+                            <option value="all">Все статусы</option>
+                        </select>
+
+                        <div class="filter-label">Этап</div>
+                        <select id="stageFilter" class="filter-select-vert">
+                            <option value="all">Все этапы</option>
+                            <option value="purchase">Закупка</option>
+                            <option value="assembly">Сборка</option>
+                            <option value="delivery">Доставка</option>
+                        </select>
+
+                        <div class="filter-label">Направление</div>
+                        <select id="directionFilter" class="filter-select-vert">
+                            <option value="all">Все (вх/исх)</option>
+                            <option value="in">Входящие</option>
+                            <option value="out">Исходящие</option>
+                        </select>
+
+                        <div class="filter-reset" id="filterReset">Сбросить фильтры</div>
+                    </div>
+                </aside>
+
+                <!-- ЦЕНТР: поиск + кнопки + задачи -->
+                <section class="center">
+                    <div class="center-header">
+                        <div class="center-header-title">Задачи</div>
+                        <div class="center-header-row">
+                            <input id="searchInput" class="search-input" placeholder="Поиск задач, сделок, компаний…" />
+                            <div class="center-actions">
+                                <button class="toolbar-btn toolbar-btn-primary">
+                                    ➕ Создать задачу
+                                </button>
+                                <button class="toolbar-btn" id="editTaskBtn" disabled>
+                                    ✏ Редактировать задачу
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="center-body">
+                        <div class="task-list" id="taskList"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Демоданные задач
+        const tasks = [
+            {
+                id: "DEAL-123",
+                title: "Закупить HDD для сервера R730xd",
+                dealTitle: "R730xd / Альфа-Банк",
+                type: "deal",
+                owner: "mine",
+                focus: "need",
+                deadline: "До 10 декабря",
+                assignee: "Алексей",
+                stage: "purchase",
+                stageLabel: "Закупка",
+                comment: "Проверь поставщика, написал Павел.",
+                overdue: false,
+                direction: "in",
+                taskStatus: "in_progress",
+                participants: [
+                    { name: "Павел", role: "Менеджер", state: "done", label: "КП готово" },
+                    { name: "Алексей", role: "Закупка", state: "active", label: "В работе" },
+                    { name: "Влад", role: "Логист", state: "wait", label: "Ждёт закупки" }
+                ]
+            },
+            {
+                id: "DEAL-118",
+                title: "Организовать доставку в Сбербанк",
+                dealTitle: "Серверы / Сбербанк",
+                type: "deal",
+                owner: "mine",
+                focus: "active",
+                deadline: "Понедельник 9:00",
+                assignee: "Влад",
+                stage: "delivery",
+                stageLabel: "Доставка",
+                comment: "",
+                overdue: true,
+                direction: "out",
+                taskStatus: "in_progress",
+                participants: [
+                    { name: "Саша", role: "Менеджер", state: "done", label: "Согласовано" },
+                    { name: "Дмитрий", role: "Сборка", state: "done", label: "Собрал" },
+                    { name: "Влад", role: "Логист", state: "active", label: "В пути" }
+                ]
+            },
+            {
+                id: "TASK-045",
+                title: "Обновить остатки на складе",
+                dealTitle: "Внутренняя задача",
+                type: "general",
+                owner: "mine",
+                focus: "active",
+                deadline: "До конца недели",
+                assignee: "Вы",
+                stage: "",
+                stageLabel: "",
+                comment: "",
+                overdue: false,
+                direction: "in",
+                taskStatus: "in_progress",
+                participants: [
+                    { name: "Вы", role: "Склад", state: "active", label: "В работе" },
+                    { name: "Игорь", role: "Инженер", state: "wait", label: "Ждёт данных" }
+                ]
+            },
+            {
+                id: "DEAL-099",
+                title: "Подготовить КП для Газпрома",
+                dealTitle: "КП / Газпром",
+                type: "deal",
+                owner: "forwarded",
+                focus: "done",
+                deadline: "Вчера",
+                assignee: "Павел",
+                stage: "purchase",
+                stageLabel: "КП / Закупка",
+                comment: "Вы завершили свой этап 19.11",
+                overdue: false,
+                direction: "out",
+                taskStatus: "done",
+                participants: [
+                    { name: "Вы", role: "Закупка", state: "done", label: "Посчитал цены" },
+                    { name: "Павел", role: "Менеджер", state: "active", label: "Отправил КП" }
+                ]
+            }
+        ];
+
+        // Список людей (с "Все люди")
+        const people = [
+            { name: "Все люди", isAll: true },
+            { name: "Вы" },
+            { name: "Павел" },
+            { name: "Алексей" },
+            { name: "Влад" },
+            { name: "Саша" },
+            { name: "Дмитрий" },
+            { name: "Игорь" }
+        ];
+
+        let currentRole = "worker"; // worker | manager
+        let selectedPerson = null;  // имя (null = все люди)
+        let selectedPersonMode = "assignee"; // assignee | participant | need
+        let selectedTaskIndex = null;
+
+        const taskListEl = document.getElementById("taskList");
+        const peopleListEl = document.getElementById("peopleList");
+
+        const searchInput = document.getElementById("searchInput");
+        const contextFilter = document.getElementById("contextFilter");
+        const ownerFilter = document.getElementById("ownerFilter");
+        const statusFilter = document.getElementById("statusFilter");
+        const stageFilter = document.getElementById("stageFilter");
+        const directionFilter = document.getElementById("directionFilter");
+
+        const filterSub = document.getElementById("filterSub");
+        const filterReset = document.getElementById("filterReset");
+
+        const personChip = document.getElementById("personChip");
+        const personChipName = document.getElementById("personChipName");
+        const personChipAvatar = document.getElementById("personChipAvatar");
+
+        const editTaskBtn = document.getElementById("editTaskBtn");
+
+        function initials(name) {
+            const parts = name.split(" ");
+            if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+            return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+        }
+
+        // Рендер людей
+        function renderPeople() {
+            peopleListEl.innerHTML = "";
+            people.forEach((p) => {
+                const count = p.isAll
+                    ? tasks.length
+                    : tasks.filter(t =>
+                        t.assignee === p.name ||
+                        t.participants.some(pt => pt.name === p.name)
+                    ).length;
+
+                const item = document.createElement("div");
+                item.className = "person-item";
+                item.dataset.name = p.name;
+
+                if ((p.isAll && selectedPerson === null) ||
+                    (!p.isAll && selectedPerson === p.name)) {
+                    item.classList.add("active");
+                }
+
+                item.innerHTML = `
+        <div class="person-avatar">${p.isAll ? "★" : initials(p.name)}</div>
+        <div class="person-name">${p.name}</div>
+        <div class="person-count">${count}</div>
+      `;
+
+                item.addEventListener("click", () => selectPerson(p));
+                peopleListEl.appendChild(item);
+            });
+        }
+
+        function selectPerson(person) {
+            if (person.isAll) {
+                selectedPerson = null;
+                personChip.style.display = "none";
+                filterSub.textContent = "Все люди";
+            } else {
+                selectedPerson = person.name;
+                personChip.style.display = "inline-flex";
+                personChipName.textContent = person.name;
+                personChipAvatar.textContent = initials(person.name);
+                filterSub.textContent = "Фильтры по человеку";
+            }
+
+            renderPeople();
+            renderTasks();
+        }
+
+        // Сброс фильтров
+        filterReset.addEventListener("click", () => {
+            contextFilter.value = "all";
+            ownerFilter.value = "mine";
+            statusFilter.value = "active";
+            stageFilter.value = "all";
+            directionFilter.value = "all";
+            selectedPerson = null;
+            personChip.style.display = "none";
+            filterSub.textContent = "Все люди";
+            selectedPersonMode = "assignee";
+            document
+                .querySelectorAll(".person-filter-pill")
+                .forEach(p => p.classList.remove("active"));
+            document
+                .querySelector('.person-filter-pill[data-mode="assignee"]')
+                .classList.add("active");
+            renderPeople();
+            renderTasks();
+        });
+
+        // Переключение режимов фильтра по человеку
+        document.querySelectorAll(".person-filter-pill").forEach((pill) => {
+            pill.addEventListener("click", () => {
+                document
+                    .querySelectorAll(".person-filter-pill")
+                    .forEach((p) => p.classList.remove("active"));
+                pill.classList.add("active");
+                selectedPersonMode = pill.dataset.mode;
+                renderTasks();
+            });
+        });
+
+        // Рендер задач
+        function renderTasks() {
+            taskListEl.innerHTML = "";
+            selectedTaskIndex = null;
+            editTaskBtn.disabled = true;
+
+            const q = searchInput.value.trim().toLowerCase();
+            const ctx = contextFilter.value;
+            const owner = ownerFilter.value;
+            const st = statusFilter.value;
+            const stage = stageFilter.value;
+            const dir = directionFilter.value;
+
+            const filtered = tasks.filter((t) => {
+                if (q && !(
+                    t.title.toLowerCase().includes(q) ||
+                    t.id.toLowerCase().includes(q) ||
+                    t.dealTitle.toLowerCase().includes(q)
+                )) return false;
+
+                if (ctx !== "all" && t.type !== ctx) return false;
+                if (owner !== "all" && t.owner !== owner) return false;
+                if (st !== "all" && t.focus !== st) return false;
+                if (stage !== "all" && t.stage !== stage) return false;
+                if (dir !== "all" && t.direction !== dir) return false;
+
+                // Фильтры по человеку
+                if (selectedPerson) {
+                    if (selectedPersonMode === "assignee") {
+                        if (t.assignee !== selectedPerson) return false;
+                    } else if (selectedPersonMode === "participant") {
+                        if (!t.participants.some(p => p.name === selectedPerson)) return false;
+                    } else if (selectedPersonMode === "need") {
+                        const target = t.participants.find(p => p.name === selectedPerson);
+                        if (!target || target.state !== "active") return false;
+                    }
+                }
+
+                return true;
+            });
+
+            if (!filtered.length) {
+                taskListEl.innerHTML = '<div class="empty-list">Нет задач по выбранным фильтрам.</div>';
+                return;
+            }
+
+            filtered.forEach((task) => {
+                const idx = tasks.indexOf(task);
+                const card = document.createElement("div");
+                card.className = "task-card";
+                card.dataset.index = idx;
+
+                const badgesHTML = `
+        <span class="badge ${task.type === "deal" ? "deal" : "general"}">
+          ${task.type === "deal" ? "Сделка" : "Общая"}
+        </span>
+        ${task.focus === "need" ? '<span class="badge need">Нужны действия</span>' : ""}
+        ${task.overdue ? '<span class="badge overdue">Просрочено</span>' : ""}
+      `;
+
+                card.innerHTML = `
+        <div class="task-header">
+          <div class="task-top">
+            <div class="task-id">${task.id}</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="badges">${badgesHTML}</div>
+              <span class="chevron">▶</span>
+            </div>
+          </div>
+          <div class="task-title">${task.title}</div>
+          <div class="task-meta">
+            <span>👤 ${task.assignee}</span>
+            <span class="dot"></span>
+            <span>📅 ${task.deadline}</span>
+            ${task.stageLabel ? '<span class="dot"></span><span>' + task.stageLabel + '</span>' : ""}
+            <span class="dot"></span>
+            <span>${task.dealTitle}</span>
+          </div>
+        </div>
+        <div class="task-body"></div>
+      `;
+
+                const header = card.querySelector(".task-header");
+                const body = card.querySelector(".task-body");
+
+                header.addEventListener("click", () => toggleTask(card, task, body));
+                taskListEl.appendChild(card);
+            });
+        }
+
+        function toggleTask(card, task, bodyEl) {
+            const already = card.classList.contains("expanded");
+            document.querySelectorAll(".task-card").forEach(c => c.classList.remove("expanded"));
+            document.querySelectorAll(".task-body").forEach(b => b.innerHTML = "");
+
+            if (already) {
+                selectedTaskIndex = null;
+                editTaskBtn.disabled = true;
+                return;
+            }
+
+            card.classList.add("expanded");
+            selectedTaskIndex = parseInt(card.dataset.index, 10);
+            editTaskBtn.disabled = false;
+            renderTaskBody(task, bodyEl);
+        }
+
+        function renderTaskBody(task, bodyEl) {
+            const globalStatusLabel = {
+                open: "Открыта",
+                in_progress: "В работе",
+                waiting: "Ожидает",
+                done: "Завершена"
+            }[task.taskStatus] || "В работе";
+
+            const myStatusLabel = {
+                active: "В работе",
+                need: "Нужны действия",
+                done: "Выполнена"
+            }[task.focus] || "В работе";
+
+            const isWorker = currentRole === "worker";
+
+            const participantsHTML = task.participants.map(p => {
+                let style = p.state === "done"
+                    ? "background:#dcfce7;color:#166534;"
+                    : p.state === "active"
+                        ? "background:#dbeafe;color:#1d4ed8;"
+                        : "background:#e5e7eb;color:#374151;";
+                return `
+        <div class="participant">
+          <div>
+            <span class="name">${p.name}</span>
+            <span class="role">· ${p.role}</span>
+          </div>
+          <span class="state" style="${style}">${p.label}</span>
+        </div>
+      `;
+            }).join("");
+
+            bodyEl.innerHTML = `
+      <div class="body-grid">
+        <div>
+          <div class="section-title">Статусы и информация</div>
+          <div class="info-grid">
+            <div class="info-item">
+              <div class="info-label">Глобальный статус</div>
+              <div class="info-value">🔄 ${globalStatusLabel}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Мой статус</div>
+              <div class="info-value">⭐ ${myStatusLabel}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Дедлайн</div>
+              <div class="info-value">${task.deadline}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Тип</div>
+              <div class="info-value">${task.type === "deal" ? "💼 Сделка" : "📋 Общая"}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Этап сделки</div>
+              <div class="info-value">${task.stageLabel || "—"}</div>
+            </div>
+            <div class="info-item">
+              <div class="info-label">Направление</div>
+              <div class="info-value">${task.direction === "in" ? "Входящая" : "Исходящая"}</div>
+            </div>
+          </div>
+
+          <div class="section-title">Этапы / участники</div>
+          <div class="participants">
+            ${participantsHTML}
+          </div>
+
+          <div class="section-title">Комментарий</div>
+          <textarea class="textarea" placeholder="Что сделано, что нужно от следующего участника…">${task.comment || ""}</textarea>
+
+          <div class="hint">
+            ${task.type === "deal"
+                    ? "Задача связана со сделкой. Выполнить + передать дальше двигает этапы сделки. Полный чат и документы — в CRM TASK."
+                    : "Общая внутренняя задача, не привязанная к конкретной сделке."
+                }
+          </div>
+
+          <span class="link-open">Открыть задачу в CRM TASK (чат + инструменты)</span>
+        </div>
+
+        <div class="actions-column">
+          <div class="section-title">Мои действия</div>
+          <button class="btn btn-primary">🔄 Взять / В работе</button>
+          <button class="btn btn-ghost">✅ Выполнил</button>
+          <button class="btn btn-ghost">➡ Передать дальше</button>
+
+          ${!isWorker
+                    ? `
+                <div class="section-title">Управление (менеджер)</div>
+                <button class="btn btn-ghost">👤 Назначить исполнителя</button>
+                <button class="btn btn-ghost">📅 Изменить дедлайн</button>
+                <button class="btn btn-ghost">⭐ Приоритет</button>
+                <button class="btn btn-danger">✔ Закрыть задачу</button>
+              `
+                    : ""
+                }
+        </div>
+      </div>
+    `;
+        }
+
+        // Переключение роли
+        document.querySelectorAll(".role-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".role-btn").forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentRole = btn.dataset.role;
+
+                const expanded = document.querySelector(".task-card.expanded");
+                if (expanded) {
+                    const idx = expanded.dataset.index;
+                    const bodyEl = expanded.querySelector(".task-body");
+                    renderTaskBody(tasks[idx], bodyEl);
+                }
+            });
+        });
+
+        // Слушатели фильтров и поиска
+        searchInput.addEventListener("input", renderTasks);
+        [contextFilter, ownerFilter, statusFilter, stageFilter, directionFilter]
+            .forEach(el => el.addEventListener("input", renderTasks));
+
+        // Старт
+        renderPeople();
+        renderTasks();
+    </script>
+</body>
+
+</html>
